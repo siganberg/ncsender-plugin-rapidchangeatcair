@@ -1,0 +1,59 @@
+{
+  "id": "com.ncsender.rapidchangeatcair",
+  "name": "RapidChangeATC Air",
+  "version": "0.1.0",
+  "minAppVersion": "2.0.175",
+  "commands": "commands.js",
+  "configUi": "config.html",
+  "author": "ncSender",
+  "description": "Tool changer for the RapidChange ATC magazine with the wireless RapidChangeATC Air board: place the magazines on a map of your machine and read the tool sensor over the air.",
+  "category": "tool-changer",
+  "repository": "https://github.com/siganberg/ncsender-plugin-rapidchangeatcair",
+  "priority": 50,
+  "icon": "logo.png",
+  "platforms": {
+    "v2": "2.0.88",
+    "pro-v2": "2.0.149"
+  },
+  "events": [
+    "onBeforeCommand",
+    "onSettingsApplied"
+  ],
+  "permissions": [
+    "gcode.modify"
+  ],
+  "toolMenu": [
+    {
+      "id": "open-config",
+      "label": "RapidChangeATC Air",
+      "icon": "logo.png",
+      "clientOnly": true
+    }
+  ],
+  "messages": {
+    "FAILED_UNLOAD_TOOL": {
+      "title": "Unload Failed",
+      "message": "Failed to unload {toolNumber}. Please manually remove the bit, then click <em>\"Continue\"</em> to proceed or <em>\"Abort\"</em> to cancel.",
+      "continueLabel": "Continue"
+    },
+    "FAILED_LOAD_TOOL": {
+      "title": "Load Failed",
+      "message": "Failed to load {toolNumber}. Please manually install the bit, then click <em>\"Continue\"</em> to proceed or <em>\"Abort\"</em> to cancel.",
+      "continueLabel": "Continue"
+    },
+    "MANUAL_UNLOAD_TOOL": {
+      "title": "Manual Unload",
+      "heading": "Remove this tool from the spindle",
+      "message": "Please remove {toolNumber}, then click <em>\"Continue\"</em> to proceed or <em>\"Abort\"</em> to cancel.",
+      "continueLabel": "Continue",
+      "continueTask": "Remove {toolNumber}, then continue."
+    },
+    "MANUAL_LOAD_TOOL": {
+      "title": "Manual Load",
+      "heading": "Load this tool into the spindle",
+      "message": "Please install {toolNumber} securely, then click <em>\"Continue\"</em> to proceed or <em>\"Abort\"</em> to cancel.",
+      "continueLabel": "Continue",
+      "continueTask": "Install {toolNumber} securely, then continue."
+    }
+  }
+}
