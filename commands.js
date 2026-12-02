@@ -140,13 +140,14 @@ const clampRpm = (value) => {
   return Math.min(Math.max(parsed, 500), 2000);
 };
 
+// ER11 runs on the ER16 numbers until it has its own.
 const getDefaultLoadRpm = (colletSize) => {
-  if (colletSize === 'ER16') return 1600;
+  if (colletSize === 'ER16' || colletSize === 'ER11') return 1600;
   return 1200;
 };
 
 const getDefaultUnloadRpm = (colletSize) => {
-  if (colletSize === 'ER16') return 2000;
+  if (colletSize === 'ER16' || colletSize === 'ER11') return 2000;
   return 1500;
 };
 
@@ -155,7 +156,7 @@ const getDefaultSpindleAtSpeed = (colletSize) => {
 };
 
 const getDefaultZRetreat = (colletSize) => {
-  if (colletSize === 'ER16') return 17;
+  if (colletSize === 'ER16' || colletSize === 'ER11') return 17;
   return 7;
 };
 
@@ -195,7 +196,9 @@ const buildMagazine = (raw = {}, fallback = {}) => {
     slot1: sanitizeCoords(raw.slot1 ?? fallback.slot1),
     zEngagement: num('zEngagement', toFiniteNumber(fallback.zEngagement, -50)),
     zone1: num('zone1', toFiniteNumber(fallback.zone1, -27.0)),
-    zone2: num('zone2', toFiniteNumber(fallback.zone2, -22.0))
+    zone2: num('zone2', toFiniteNumber(fallback.zone2, -22.0)),
+    // A dust cover fitted to this magazine.
+    dustCover: raw.dustCover === true
   };
 };
 
@@ -329,7 +332,8 @@ const buildInitialConfig = (raw = {}) => {
     engageFeedrate: toFiniteNumber(raw.engageFeedrate, 3500),
     // Pro: each magazine is published as an ATC Zone in Keepout Zones,
     // padded by this much on every side (see config.html).
-    keepoutPadding: Math.max(0, toFiniteNumber(raw.keepoutPadding, 60)),
+    // Fixed at 60 mm for now, whatever was saved: a 0 collapsed the zone to nothing.
+    keepoutPadding: 60,
 
     seekDistance: toFiniteNumber(raw.seekDistance, 50),
     seekFeedrate: toFiniteNumber(raw.seekFeedrate, 500),

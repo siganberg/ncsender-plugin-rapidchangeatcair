@@ -30,15 +30,15 @@ test('one magazine is published as "ATC Zone", cut off at the travel', () => {
 test('several magazines are numbered, in order', () => {
   const h = host(); const api = load(h.ctx);
   api.onSettingsApplied(api.buildInitialConfig({
-    keepoutPadding: 50,
+    keepoutPadding: 50,          // ignored: the margin is fixed at 60 for now
     magazines: [
       { slots: 4, slot1: { x: 200, y: -100 }, slotDistance: 40, orientation: 'X', direction: 'Positive' },
       { slots: 2, slot1: { x: 600, y: -300 }, slotDistance: 40, orientation: 'Y', direction: 'Negative' },
     ],
   }));
   assert.deepStrictEqual(h.calls[0], [
-    { name: 'ATC Zone 1', minX: 150, minY: -150, maxX: 370, maxY: -50 },
-    { name: 'ATC Zone 2', minX: 550, minY: -390, maxX: 650, maxY: -250 },
+    { name: 'ATC Zone 1', minX: 140, minY: -160, maxX: 380, maxY: -40 },
+    { name: 'ATC Zone 2', minX: 540, minY: -400, maxX: 660, maxY: -240 },
   ]);
 });
 

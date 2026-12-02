@@ -80,7 +80,7 @@
      the aux-sensor paths are still under test. */
   .rc-beta-badge {
     display: inline;
-    margin-left: 4px;
+    margin-left: -9px; position: relative; top: -0.5em;
     font-size: 0.55em;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -506,6 +506,11 @@
     grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
+  /* Two controls to a row. */
+  .rc-row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
+  .rc-pair-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; align-items: center; margin-top: 6px; }
+  .rc-pair-grid > .rc-field-inline { margin-top: 0; }
+  @media (max-width: 720px) { .rc-row-2, .rc-pair-grid { grid-template-columns: minmax(0, 1fr); } }
   .rc-row-3 {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -645,6 +650,8 @@
      above fills the card, with X, Y and Grab laid over its top edge. */
   .rc-content[data-view="manual"] .rc-card { flex: 1 1 auto; min-height: 0; }
   .rc-content[data-view="tls"] .rc-card { flex: 1 1 auto; min-height: 0; }
+  .rc-content[data-view="manual"] .rc-card, .rc-content[data-view="tls"] .rc-card { padding-top: 12px; }
+  .rc-content[data-view="manual"] .rc-card-help, .rc-content[data-view="tls"] .rc-card-help { margin: 0 !important; }
   .rc-map { position: relative; flex: 1 1 auto; min-height: 220px; border: 1px solid var(--color-border); border-radius: 10px;
     background: var(--color-surface-muted); overflow: hidden; cursor: crosshair; touch-action: none; }
   .rc-map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; }
@@ -652,6 +659,27 @@
   .rc-map-saved { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 8px; background: var(--color-surface); border: 1px solid var(--color-border);
     color: var(--color-text-secondary); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
   .rc-map-saved b { color: var(--color-accent); font-weight: 700; }
+  /* A map step: its title runs across the top of the map side, and the
+     right column is the control panel. */
+  .rc-w-main.rc-w-main--map { grid-template-columns: minmax(0, 1fr) 300px; }
+  .rc-w-main--map .rc-w-text { padding-bottom: 0; }
+  .rc-w-main--map .rc-g-sub { max-width: none; }
+  .rc-w-pos { display: flex; flex-direction: column; gap: 12px; }
+  .rc-w-pos-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface-muted); }
+  .rc-w-axis { display: flex; align-items: center; gap: 12px; }
+  .rc-w-axis > span { flex: 0 0 16px; font-size: 1.05rem; font-weight: 700; text-align: center; }
+  .rc-w-axis--x > span { color: #ff5b5b; }
+  .rc-w-axis--y > span { color: #22c55e; }
+  .rc-w-axis--z > span { color: #4a9eff; }
+  .rc-w-axis .rc-nst { flex: 1 1 auto; height: 48px; }
+  .rc-w-axis .rc-nst > .rc-input { font-size: 1rem; }
+  .rc-w-pos .rc-btn { width: 100%; min-height: 44px; }
+  .rc-w-pos .rc-kz-btn { width: 100% !important; min-height: 44px !important; padding: 0 8px !important; }
+  .rc-w-pos-btns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
+  .rc-w-saved { font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+  .rc-w-saved b { color: var(--color-text-primary); font-weight: 700; }
+  .rc-w-map { position: absolute; inset: 0; border: 0; border-radius: 0; min-height: 0; }
+  .rc-map-ghost { fill: color-mix(in srgb, #22c55e 16%, transparent); stroke: #22c55e; }
   .rc-map-empty { position: absolute; left: 24px; right: 24px; top: 50%; margin: 0; text-align: center; color: var(--color-text-secondary); }
   .rc-map--off { cursor: default; }
   .rc-map--off svg, .rc-map--off .rc-map-bar { opacity: 0.45; pointer-events: none; }
@@ -659,6 +687,8 @@
   .rc-map-line { stroke: var(--color-border); }
   .rc-map-text { fill: var(--color-text-secondary); font-family: inherit; }
   .rc-map-spot { fill: color-mix(in srgb, var(--color-accent) 22%, transparent); stroke: var(--color-accent); }
+  .rc-map-spot--body { fill: color-mix(in srgb, var(--color-accent) 70%, transparent); }
+  .rc-map-spot-dot { fill: #fff; stroke: color-mix(in srgb, var(--color-accent) 55%, #000); }
   .rc-map-spot-text { fill: var(--color-accent); font-family: inherit; font-weight: 700; }
   .rc-map-cross { stroke: color-mix(in srgb, var(--color-text-primary) 45%, transparent); }
   .rc-map-spindle { fill: var(--color-text-primary); stroke: var(--color-surface); }
@@ -1135,16 +1165,17 @@
   .rc-w-art--tap { cursor: pointer; }
   .rc-w-art canvas, .rc-w-over { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .rc-w-over { pointer-events: none; }
-  .rc-w-cap { position: absolute; left: 12px; right: 12px; bottom: 10px; text-align: center; color: var(--color-text-secondary); font-size: 0.95rem; pointer-events: none; }
-  .rc-w-text { flex: 0 0 auto; display: flex; flex-direction: column; gap: 4px; }
-  .rc-w-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
+  .rc-w-cap { position: absolute; left: 12px; right: 12px; bottom: 12px; text-align: center; color: var(--color-text-primary); font-size: 1.02rem; font-weight: 600; pointer-events: none; }
+  .rc-w-text { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; padding-bottom: 4px; }
+  .rc-w-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; overflow-y: auto; }
   .rc-w-body { display: flex; flex-direction: column; flex: 0 0 auto; }
   .rc-w-body--rows { flex: 1 1 auto; min-height: 0; }
-  .rc-w-body--rows .rc-w-row { flex: 1 1 56px; max-height: 96px; }
+  .rc-w-body--rows .rc-w-row { flex: 1 1 56px; max-height: 110px; }
   .rc-w-body:empty, #rc-g-action:empty { display: none; }
   .rc-w-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--color-border); }
   .rc-w-row:last-child { border-bottom: 0; }
   .rc-w-row b { color: var(--color-text-primary); font-weight: 600; text-align: right; }
+  .rc-w-row--stack > b { text-align: left; }
   .rc-w-row--stack { flex-direction: column; align-items: stretch; justify-content: center; gap: 8px; padding: 10px 0; }
   .rc-w-row .rc-kz-seg { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(72px, 1fr); }
   .rc-w-row .rc-kz-seg button { min-height: 38px !important; font-size: 0.82rem !important; }
@@ -1167,8 +1198,8 @@
   .rc-wiz-foot { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px 18px; border-top: 1px solid var(--color-border); }
   .rc-g-nav { display: flex; gap: 10px; }
   .rc-g-nav .rc-kz-btn { min-width: 132px; min-height: 48px !important; }
-  .rc-g-title { margin: 0; font-size: 1.45rem; line-height: 1.25; color: var(--color-text-primary); }
-  .rc-g-sub { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--color-text-secondary); max-width: 90ch; }
+  .rc-g-title { margin: 0; font-size: 1.35rem; line-height: 1.25; color: var(--color-text-primary); }
+  .rc-g-sub { margin: 0; font-size: 0.95rem; line-height: 1.4; color: var(--color-text-secondary); max-width: 90ch; }
   .rc-g-todo { margin: 0; padding: 0; list-style: none; counter-reset: g; display: flex; flex-direction: column; gap: 10px; }
   .rc-g-todo li { counter-increment: g; position: relative; padding: 12px 14px 12px 50px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface-muted); }
   .rc-g-todo li::before { content: counter(g); position: absolute; left: 14px; top: 13px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
@@ -1214,6 +1245,9 @@
   .rc-mcoord--strip .rc-mcoord-axis { padding: 7px 0; }
   .rc-mcoord--strip .rc-mcoord-value { padding: 7px 12px; font-size: 1.05rem; }
   .rc-wizard-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  /* Title with its action on the right, without making the header taller. */
+  .rc-panel-headrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .rc-panel-headrow .rc-kz-btn { min-height: 36px !important; margin: -6px 0; }
   .rc-wizard-row .rc-field-note { margin: 0; flex: 1 1 240px; }
   /* Magazines as sections that fold: a heading each, the open one's fields under it. */
   #rc-mag-tabs { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 0; }
@@ -1229,9 +1263,10 @@
   .rc-mag-wizard { margin-left: auto; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
     background: color-mix(in srgb, var(--color-text-secondary) 24%, var(--color-surface)); color: var(--color-text-primary); }
   .rc-mag-wizard:hover { background: color-mix(in srgb, var(--color-text-secondary) 34%, var(--color-surface)); }
-  .rc-mag-head .rc-mag-close { margin-left: 8px; width: 30px; height: 30px; font-size: 1.2rem; }
-  /* Magazine 1 has no remove button: keep its wizard button in line with the others. */
-  #rc-mag-tabs:has(.rc-mag-close) .rc-mag-head:not(:has(.rc-mag-close)) .rc-mag-wizard { margin-right: 48px; }
+  /* The wizard button sits flush right on every heading; a remove button goes before it. */
+  .rc-mag-head .rc-mag-wizard { order: 2; }
+  .rc-mag-head .rc-mag-close { order: 1; margin-left: auto; width: 30px; height: 30px; font-size: 1.2rem; }
+  .rc-mag-head:has(.rc-mag-close) .rc-mag-wizard { margin-left: 0; }
   #rc-mag-tabs > .rc-mag-body { margin-top: -9px; border-top: 0; border-radius: 0 0 10px 10px; }
   #rc-mag-tabs > .rc-mag-body[hidden] { display: none; }
   /* A choice as a row of pills, the full width of its field. */
@@ -1263,15 +1298,39 @@
               </div>
             </div>
             <span class="rc-g-beam" id="rc-g-beam" role="status" hidden></span>
+            <!-- Steps that place something on the machine show its travel instead of the picture. -->
+            <div class="rc-map rc-w-map" id="rc-g-map" style="display: none;">
+              <svg id="rc-g-map-svg" role="img" aria-label="Machine travel, top view"></svg>
+              <p class="rc-map-empty" id="rc-g-map-say" role="status" style="display: none;"></p>
+            </div>
           </div>
+        </div>
+        <div class="rc-w-side">
+          <!-- What this step is, above its controls; the picture has the whole left side. -->
           <div class="rc-w-text">
             <span class="rc-kz-label" id="rc-g-count"></span>
             <h3 class="rc-g-title" id="rc-g-title"></h3>
             <p class="rc-g-sub" id="rc-g-sub"></p>
           </div>
-        </div>
-        <div class="rc-w-side">
           <div class="rc-w-body" id="rc-g-body"></div>
+          <!-- Map steps: where the spindle is (each field jogs its axis), and what is saved. -->
+          <div class="rc-w-pos" id="rc-g-pos" style="display: none;">
+            <div class="rc-w-pos-card" id="rc-g-pos-bar">
+              <span class="rc-kz-label">Spindle position</span>
+              <div class="rc-w-axis rc-w-axis--x"><span>X</span><input type="number" class="rc-input" id="rc-g-live-x" data-live value="0" step="0.001"></div>
+              <div class="rc-w-axis rc-w-axis--y"><span>Y</span><input type="number" class="rc-input" id="rc-g-live-y" data-live value="0" step="0.001"></div>
+              <div class="rc-w-axis rc-w-axis--z"><span>Z</span><input type="number" class="rc-input" id="rc-g-live-z" data-live value="0" step="0.001"></div>
+              <button type="button" class="rc-btn rc-btn-danger" id="rc-g-map-stop">Stop</button>
+            </div>
+            <div class="rc-w-pos-card" id="rc-g-pos-slot">
+              <span class="rc-kz-label" id="rc-g-pos-title">Slot 1</span>
+              <div class="rc-w-saved" id="rc-g-map-saved"></div>
+              <div class="rc-w-pos-btns">
+                <button type="button" class="rc-kz-btn rc-kz-btn--accent" data-act="moveto" id="rc-g-toslot1" style="display: none;">Move to</button>
+                <button type="button" class="rc-kz-btn rc-kz-btn--accent" data-act="slot1" id="rc-g-savespot">Save</button>
+              </div>
+            </div>
+          </div>
           <div class="rc-w-jog" id="rc-g-jog" hidden>
             <div class="rc-jog-controls">
               <nc-step-control></nc-step-control>
@@ -1348,7 +1407,7 @@
               <circle cx="12" cy="12" r="2"/>
             </svg>
           </span>
-          <span class="rc-nav-label">General</span>
+          <span class="rc-nav-label">Configuration</span>
           <span class="rc-tab-caret" aria-hidden="true"></span>
         </button>
         <button type="button" class="rc-nav-btn" data-nav="probe">
@@ -1380,13 +1439,13 @@
     <!-- ===================== MAGAZINE ===================== -->
     <section class="rc-content active" data-view="magazine">
       <header class="rc-panel-header">
-        <h2 class="rc-panel-title">Magazines</h2>
+        <div class="rc-panel-headrow">
+          <h2 class="rc-panel-title">Magazines</h2>
+          <button type="button" class="rc-kz-btn rc-kz-btn--accent" id="rc-mag-add-btn">Add new magazine</button>
+        </div>
       </header>
 
       <div class="rc-panel">
-        <div class="rc-wizard-row">
-          <button type="button" class="rc-kz-btn rc-kz-btn--accent" id="rc-mag-add-btn">Add new magazine</button>
-        </div>
         <!-- One tab per magazine. Slot numbers run straight through them, so
              the tab itself shows the range it owns — the operator never has to
              work out that magazine 2's third slot is T9. Only the selected
@@ -1404,11 +1463,11 @@
           <!-- Magazine hardware -->
           <div class="rc-card">
             <h3 class="rc-card-title" id="rc-mag-title">Magazine Settings</h3>
-            <div class="rc-row-3">
+            <div class="rc-row-2">
               <div class="rc-field">
                 <label for="rc-collet-size">Collet Size</label>
                 <select class="rc-select" id="rc-collet-size">
-                  <option value="ER11" disabled>ER11</option>
+                  <option value="ER11">ER11</option>
                   <option value="ER16">ER16</option>
                   <option value="ER20" selected>ER20</option>
                   <option value="ER25" disabled>ER25</option>
@@ -1446,6 +1505,7 @@
               </div>
             </div>
 
+            <div class="rc-pair-grid">
             <div class="rc-field-inline">
               <label>Orientation</label>
               <div class="rc-slider-toggle" id="rc-orientation-toggle">
@@ -1466,9 +1526,18 @@
               <label id="rc-label-slot-distance">Slot Distance (mm)</label>
               <input type="number" class="rc-input" id="rc-slot-distance" value="45" min="1" max="500" step="0.1">
             </div>
-            <div class="rc-field-inline">
+            <!-- The safety margin is fixed for now (SAFETY_MARGIN_MM): the field is kept but not shown. -->
+            <div class="rc-field-inline" style="display: none;">
               <label id="rc-label-keepout-padding">Safety Margin (mm)</label>
               <input type="number" class="rc-input" id="rc-keepout-padding" value="60" min="0" max="500" step="0.1">
+            </div>
+            <div class="rc-field-inline">
+              <label for="rc-dust-cover-toggle">Dust Cover</label>
+              <label class="rc-toggle">
+                <input type="checkbox" id="rc-dust-cover-toggle">
+                <span class="rc-toggle-slider"></span>
+              </label>
+            </div>
             </div>
           </div>
 
@@ -1591,7 +1660,7 @@
          which is why they are not on the Magazine tab. -->
     <section class="rc-content" data-view="general">
       <header class="rc-panel-header">
-        <h2 class="rc-panel-title">General</h2>
+        <h2 class="rc-panel-title">Configuration</h2>
       </header>
 
       <div class="rc-panel">
@@ -1666,17 +1735,6 @@
 
           <div class="rc-option">
             <div class="rc-field-inline">
-              <label for="rc-dust-cover-toggle">Dust Cover</label>
-              <label class="rc-toggle">
-                <input type="checkbox" id="rc-dust-cover-toggle">
-                <span class="rc-toggle-slider"></span>
-              </label>
-            </div>
-            <p class="rc-field-note">On when the magazine has the dust cover fitted.</p>
-          </div>
-
-          <div class="rc-option">
-            <div class="rc-field-inline">
               <label for="rc-spindle-at-speed">Spindle At-Speed</label>
               <label class="rc-toggle">
                 <input type="checkbox" id="rc-spindle-at-speed" checked>
@@ -1741,7 +1799,7 @@
 
       <div class="rc-panel">
         <div class="rc-card">
-          <p class="rc-card-help" id="rc-tls-help">Where the tool setter sits. Tap the map to send the spindle there, fine-tune with X and Y, then Save.</p>
+          <p class="rc-card-help" id="rc-tls-help">Where the tool setter sits. Tap the map to send the spindle there, fine-tune with X and Y, then Set.</p>
           <!-- The machine's travel, seen from above. Tap to send the spindle
                there; X and Y follow it, and stepping them moves it too. -->
           <div class="rc-map">
@@ -1756,7 +1814,7 @@
                   <span class="rc-coord-label">Y</span>
                   <input type="number" class="rc-input" id="rc-toolsetter-live-y" data-live value="0" step="0.001">
                 </div>
-                <button type="button" class="rc-btn rc-btn-sm" id="rc-toolsetter-grab">Save</button>
+                <button type="button" class="rc-btn rc-btn-sm" id="rc-toolsetter-grab">Set</button>
               </div>
               <div class="rc-map-saved" id="rc-toolsetter-saved"></div>
               <input type="hidden" id="rc-toolsetter-x" value="0">
@@ -1780,7 +1838,7 @@
 
       <div class="rc-panel">
         <div class="rc-card">
-          <p class="rc-card-help">Where the spindle parks for a hand tool change, when the tool number is beyond the magazine. Tap the map to send the spindle there, fine-tune with X and Y, then Save.</p>
+          <p class="rc-card-help">Where the spindle parks for a hand tool change, when the tool number is beyond the magazine. Tap the map to send the spindle there, fine-tune with X and Y, then Set.</p>
           <!-- The machine's travel, seen from above. Tap to send the spindle
                there; X and Y follow it, and stepping them moves it too. -->
           <div class="rc-map">
@@ -1795,7 +1853,7 @@
                   <span class="rc-coord-label">Y</span>
                   <input type="number" class="rc-input" id="rc-manualtool-live-y" data-live value="0" step="0.001">
                 </div>
-                <button type="button" class="rc-btn rc-btn-sm" id="rc-manualtool-grab">Save</button>
+                <button type="button" class="rc-btn rc-btn-sm" id="rc-manualtool-grab">Set</button>
               </div>
               <div class="rc-map-saved" id="rc-manualtool-saved"></div>
               <input type="hidden" id="rc-manualtool-x" value="0">
@@ -1894,6 +1952,17 @@
       <div class="rc-modal-actions">
         <button type="button" class="rc-btn rc-btn-ghost" id="rc-remove-cancel">Cancel</button>
         <button type="button" class="rc-btn rc-btn-danger" id="rc-remove-confirm">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- More than one magazine is switched off for now: adding a second says so. -->
+  <div class="rc-modal-backdrop" id="rc-multi-modal">
+    <div class="rc-modal-card">
+      <h3 class="rc-modal-title">One magazine for now</h3>
+      <p class="rc-modal-body">A second magazine is not supported yet. It is coming in a later version.</p>
+      <div class="rc-modal-actions">
+        <button type="button" class="rc-btn" id="rc-multi-ok">OK</button>
       </div>
     </div>
   </div>
@@ -2263,6 +2332,8 @@
     // control here (Grab, Auto Detect, unit handling) keeps working on exactly
     // one magazine: the active one.
     var MAX_MAGAZINES = 3;
+    // The margin around the slots that makes the ATC Zone (Pro keepout). Fixed for now.
+    var SAFETY_MARGIN_MM = 60;
     var magazines = [];
     var activeMagazine = 0;
 
@@ -2311,7 +2382,10 @@
           // Magazine 1 has nothing to follow.
           useFirstZ: index === 0 ? false : (mag.useFirstZ !== false),
           // A tool setter built into this magazine: 'start' (beside slot 1), 'end' (beside the last slot) or 'none'.
-          builtInTls: mag.builtInTls === 'start' || mag.builtInTls === 'end' ? mag.builtInTls : 'none'
+          builtInTls: mag.builtInTls === 'start' || mag.builtInTls === 'end' ? mag.builtInTls : 'none',
+          // A dust cover fitted to this magazine. Settings from before it was
+          // kept per magazine had one switch: that one was magazine 1's.
+          dustCover: typeof mag.dustCover === 'boolean' ? mag.dustCover : (index === 0 && cfg.dustCover === true)
         };
       });
     };
@@ -2392,7 +2466,8 @@
         zone1: zone1Input ? toMetric(getParseFloat(zone1Input.value)) : current.zone1,
         zone2: zone2Input ? toMetric(getParseFloat(zone2Input.value)) : current.zone2,
         useFirstZ: activeMagazine === 0 ? false : (sameZToggle ? sameZToggle.checked : true),
-        builtInTls: (getInput('rc-builtin-tls') || {}).value || current.builtInTls || 'none'
+        builtInTls: (getInput('rc-builtin-tls') || {}).value || current.builtInTls || 'none',
+        dustCover: getInput('rc-dust-cover-toggle') ? getInput('rc-dust-cover-toggle').checked : current.dustCover === true
       };
     };
 
@@ -2408,6 +2483,8 @@
       setSliderValue('rc-direction-toggle', mag.direction);
       var builtIn = getInput('rc-builtin-tls');
       if (builtIn) builtIn.value = mag.builtInTls || 'none';
+      var coverToggle = getInput('rc-dust-cover-toggle');
+      if (coverToggle) coverToggle.checked = mag.dustCover === true;
       var slotDistanceInput = getInput('rc-slot-distance');
       if (slotDistanceInput) slotDistanceInput.value = formatCoordinate(mag.slotDistance);
       setCoordinateInputs(SLOT_PREFIX, mag.slot1);
@@ -2733,7 +2810,7 @@
       // Fitted parts, and where the setup wizard got to.
       var wizardInput = getInput('rc-wizard-state');
       if (wizardInput && initialConfig.wizard) wizardInput.value = JSON.stringify(initialConfig.wizard);
-      if (typeof initialConfig.dustCover === 'boolean') { setDustCover(initialConfig.dustCover); getInput('rc-dust-cover').dataset.known = '1'; }
+      if (typeof initialConfig.dustCover === 'boolean') { getInput('rc-dust-cover').value = initialConfig.dustCover ? 'true' : 'false'; getInput('rc-dust-cover').dataset.known = '1'; }
 
       var toolSensorInput = getInput('rc-tool-sensor');
       if (toolSensorInput) {
@@ -3078,7 +3155,7 @@
 
       return {
         magazines: magazines,
-        keepoutPadding: Number.isFinite(keepoutPadding) && keepoutPadding >= 0 ? keepoutPadding : 60,
+        keepoutPadding: SAFETY_MARGIN_MM,          // fixed for now, whatever the field holds
         // `pockets` stays the total across every magazine: it is what the core
         // reads to size the tool table, and what the slot-range checks use. The
         // keys below mirror magazine 1 so anything still reading the old flat
@@ -3107,7 +3184,8 @@
         seekFeedrate: seekFeedrateInput ? toMetric(getParseFloat(seekFeedrateInput.value)) : 500,
         toolSensor: toolSensorInput ? toolSensorInput.value : '_toolsetter_state',
         irSensor: true,                 // every Air has the tool sensor
-        dustCover: (getInput('rc-dust-cover') || {}).value === 'true',
+        // The board drives one cover: on when any magazine has one.
+        dustCover: magazines.some(function(m) { return m.dustCover === true; }),
         wizard: (function() { try { return JSON.parse((getInput('rc-wizard-state') || {}).value || 'null'); } catch (e) { return null; } })(),
         probeLoadGcode: probeLoadEditor ? probeLoadEditor.getValue() : '',
         probeUnloadGcode: probeUnloadEditor ? probeUnloadEditor.getValue() : '',
@@ -3288,10 +3366,11 @@
     // spindle there. Save takes where the spindle is as the spot.
     var makeSpotMap = function(o) {
       var svg = getInput(o.svg), note = getInput(o.note), xIn = getInput(o.liveX), yIn = getInput(o.liveY);
+      var zIn = o.liveZ ? getInput(o.liveZ) : null, Zlim = null;
       var xSaved = getInput(o.x), ySaved = getInput(o.y), savedLine = getInput(o.saved), saveBtn = getInput(o.grab);
       if (!svg || !xIn || !yIn || !xSaved || !ySaved) return;
-      var box = svg.parentNode, bar = box.querySelector('.rc-map-bar'), page = svg.closest('.rc-content');
-      var NS = 'http://www.w3.org/2000/svg', M = { t: 96, r: 18, b: 28, l: 46 }, JOG_FEED = 6000, FAR_MM = 20;
+      var box = svg.parentNode, bar = o.bar ? getInput(o.bar) : box.querySelector('.rc-map-bar'), page = svg.closest('.rc-content');
+      var NS = 'http://www.w3.org/2000/svg', M = o.margins || { t: 96, r: 18, b: 28, l: 46 }, JOG_FEED = 6000, FAR_MM = 20;
       var L = null, k = 1, size = '', target = null, shown = null, off = false, lastPos = null, still = 0, prev = 0, editing = false, savedText = null, stopMode = false, seen = null, movedAt = -1e9;
       var make = function(tag, cls, attrs) {
         var n = document.createElementNS(NS, tag);
@@ -3311,6 +3390,7 @@
         var a = String(formatCoordinate(x)), b = String(formatCoordinate(y));
         if (xIn.value !== a) xIn.value = a;
         if (yIn.value !== b) yIn.value = b;
+        if (zIn && Number.isFinite(lastMPosMetric.z)) { var c = String(formatCoordinate(lastMPosMetric.z)); if (zIn.value !== c) zIn.value = c; }
       };
       // A jog in machine coordinates and millimetres: it leaves the
       // controller's own units and modes alone, and only runs when idle.
@@ -3323,10 +3403,12 @@
       var jog = function(words, feed) { return send('$J=G53 G21 G90 ' + words + ' F' + (feed || JOG_FEED)); };
       // − and + beside X and Y: a tap is one small step; held, the axis runs
       // until the button is let go (or the edge of the travel).
-      var TAP_MM = 0.1, TAP_FEED = 1000, HOLD_FEED = 2000, HOLD_AFTER = 300, press = null;
+      // Z goes slower: holding − brings the spindle down towards the spoilboard.
+      var TAP_MM = 0.1, TAP_FEED = 1000, HOLD_FEED = 2000, Z_TAP_FEED = 300, Z_HOLD_FEED = 600, HOLD_AFTER = 300, press = null;
+      var ends = function(axis) { return axis === 'Z' ? Zlim : L ? (axis === 'X' ? { min: L.minX, max: L.maxX } : { min: L.minY, max: L.maxY }) : null; };
       var clampTo = function(axis, v) {
-        if (!L) return v;
-        return axis === 'X' ? Math.min(L.maxX - 1, Math.max(L.minX + 1, v)) : Math.min(L.maxY - 1, Math.max(L.minY + 1, v));
+        var e = ends(axis);
+        return e ? Math.min(e.max - 1, Math.max(e.min + 1, v)) : v;
       };
       var endPress = function() {
         if (!press) return;
@@ -3335,29 +3417,33 @@
         clearTimeout(p.timer);
         clearInterval(p.watch);
         if (p.holding) { send('0x85').catch(function() {}); return; }
-        var from = p.axis === 'X' ? lastMPosMetric.x : lastMPosMetric.y;
+        var from = lastMPosMetric[p.axis.toLowerCase()];
         if (!Number.isFinite(from)) return;
-        jog(p.axis + clampTo(p.axis, from + p.dir * TAP_MM).toFixed(3), TAP_FEED).catch(function(err) { notifyError(err.message); });
+        jog(p.axis + clampTo(p.axis, from + p.dir * TAP_MM).toFixed(3), p.axis === 'Z' ? Z_TAP_FEED : TAP_FEED).catch(function(err) { notifyError(err.message); });
       };
       var startPress = function(axis, dir) {
         if (off || press) return;
         var p = press = { axis: axis, dir: dir, holding: false };
         p.timer = setTimeout(function() {
           // Without the travel limits there is no safe far end to run to: taps only.
-          if (press !== p || !L) return;
+          var e = ends(axis);
+          if (press !== p || !e) return;
           p.holding = true;
           target = null;
-          var far = axis === 'X' ? (dir > 0 ? L.maxX - 1 : L.minX + 1) : (dir > 0 ? L.maxY - 1 : L.minY + 1);
-          jog(axis + far.toFixed(3), HOLD_FEED).catch(function(err) { endPress(); notifyError(err.message); });
+          var far = dir > 0 ? e.max - 1 : e.min + 1;
+          jog(axis + far.toFixed(3), axis === 'Z' ? Z_HOLD_FEED : HOLD_FEED).catch(function(err) { endPress(); notifyError(err.message); });
           // The run never outlives the page it was started from.
-          p.watch = setInterval(function() { if (!svg.isConnected || document.hidden || off || !svg.clientWidth) endPress(); }, 150);
+          p.watch = setInterval(function() { if (!svg.isConnected || document.hidden || off || !(o.bar ? bar : svg).clientWidth) endPress(); }, 150);
         }, HOLD_AFTER);
       };
+      var shapeOn = true;
       var grid = make('g'), spotRect = make('rect', 'rc-map-spot'), spotName = make('text', 'rc-map-spot-text');
       var ring = make('circle', 'rc-map-target'), crossV = make('line', 'rc-map-cross'), crossH = make('line', 'rc-map-cross');
-      var dot = make('circle', 'rc-map-spindle');
+      var dot = make('circle', 'rc-map-spindle'), ghost = make('rect', 'rc-map-ghost'), spotDot = make('circle', 'rc-map-spot-dot');
       spotName.textContent = o.label;
-      [grid, spotRect, spotName, ring, crossV, crossH, dot].forEach(function(n) { svg.appendChild(n); });
+      ghost.style.display = 'none';
+      spotDot.style.display = 'none';
+      [grid, ghost, spotRect, spotDot, spotName, ring, crossV, crossH, dot].forEach(function(n) { svg.appendChild(n); });
 
       var drawGrid = function() {
         var W = L.maxX - L.minX, H = L.maxY - L.minY, cw = svg.clientWidth, ch = svg.clientHeight;
@@ -3388,9 +3474,27 @@
       // Returns true while the drawn spindle is still catching up with the real one.
       var drawMarks = function(dt) {
         var W = L.maxX - L.minX, H = L.maxY - L.minY, f = savedXY();
-        var has = Number.isFinite(f.x) && Number.isFinite(f.y);
+        var has = Number.isFinite(f.x) && Number.isFinite(f.y) && !(o.zeroIsUnset && f.x === 0 && f.y === 0);
         show(spotRect, has); show(spotName, has);
-        if (has) {
+        // Where a shape is known (the magazine), the saved spot is drawn as that shape, solid.
+        var body = has && o.shape && shapeOn ? o.shape(f.x, f.y) : null;
+        if (spotRect.getAttribute('class') !== (body ? 'rc-map-spot rc-map-spot--body' : 'rc-map-spot')) spotRect.setAttribute('class', body ? 'rc-map-spot rc-map-spot--body' : 'rc-map-spot');
+        show(spotDot, !!body);
+        if (body) {
+          // The spot itself (slot 1) inside the shape.
+          set(spotDot, { cx: sx(f.x), cy: sy(f.y), r: 5 * k, 'stroke-width': 1.5 * k });
+          var bx = sx(Math.min(body.x0, body.x1)), by = sy(Math.max(body.y0, body.y1)), bw = Math.abs(body.x1 - body.x0), bh = Math.abs(body.y1 - body.y0);
+          set(spotRect, { x: bx, y: by, width: bw, height: bh, rx: 4 * k, 'stroke-width': 2 * k });
+          // Its name goes beside the dot, just outside the shape: to the side of
+          // an upright magazine, above or under one lying across.
+          var dx = sx(f.x), dy = sy(f.y);
+          if (bh >= bw) {
+            var onRight = bx + bw + 60 * k < W;
+            set(spotName, { x: onRight ? bx + bw + 7 * k : bx - 7 * k, y: dy + 4 * k, 'font-size': 12 * k, 'text-anchor': onRight ? 'start' : 'end' });
+          } else {
+            set(spotName, { x: dx, y: by > 22 * k ? by - 7 * k : by + bh + 16 * k, 'font-size': 12 * k, 'text-anchor': 'middle' });
+          }
+        } else if (has) {
           var half = 9 * k, px = Math.min(W, Math.max(0, sx(f.x))), py = Math.min(H, Math.max(0, sy(f.y))), right = px < W / 2;
           set(spotRect, { x: px - half, y: py - half, width: 2 * half, height: 2 * half, rx: 3 * k, 'stroke-width': 2 * k });
           set(spotName, { x: px + (right ? 14 : -14) * k, y: py + 4 * k, 'font-size': 12 * k, 'text-anchor': right ? 'start' : 'end' });
@@ -3408,6 +3512,10 @@
         set(crossV, { x1: mx, y1: 0, x2: mx, y2: H, 'stroke-width': k });
         set(crossH, { x1: 0, y1: my, x2: W, y2: my, 'stroke-width': k });
         set(dot, { cx: mx, cy: my, r: 6 * k, 'stroke-width': 2 * k });
+        // What would sit here, drawn around the spindle: { x0, y0, x1, y1 } in machine mm.
+        var box = o.shape && shapeOn ? o.shape(shown.x, shown.y) : null;
+        show(ghost, !!box);
+        if (box) set(ghost, { x: sx(Math.min(box.x0, box.x1)), y: sy(Math.max(box.y0, box.y1)), width: Math.abs(box.x1 - box.x0), height: Math.abs(box.y1 - box.y0), rx: 4 * k, 'stroke-width': 2 * k, 'stroke-dasharray': (6 * k) + ' ' + (4 * k) });
         return gap >= 0.02;
       };
 
@@ -3452,12 +3560,28 @@
         input.addEventListener('rc-press', function(evt) { startPress(axis, evt.detail > 0 ? 1 : -1); });
         input.addEventListener('rc-release', endPress);
       });
+      if (zIn) {
+        zIn.addEventListener('input', function() { editing = true; });
+        zIn.addEventListener('change', function() {
+          var z = toMetric(parseFloat(zIn.value));
+          editing = false;
+          if (!off && Number.isFinite(z)) jog('Z' + clampTo('Z', z).toFixed(3), Z_HOLD_FEED).catch(function(err) { notifyError(err.message); });
+        });
+        zIn.addEventListener('blur', function() { editing = false; });
+        zIn.addEventListener('rc-press', function(evt) { startPress('Z', evt.detail > 0 ? 1 : -1); });
+        zIn.addEventListener('rc-release', endPress);
+        // Z travel ($132), with machine zero at the top: without it Z only moves in taps.
+        fetch(BASE_URL + '/api/firmware').then(function(r) { return r.ok ? r.json() : null; }).then(function(fw) {
+          var v = parseFloat((((fw && fw.settings) || {})['132'] || {}).value || '');
+          if (v > 0) Zlim = { min: -v, max: 0 };
+        }).catch(function() {});
+      }
       // Save: the spot becomes where the spindle is (the button's own handler
       // takes the position), then the page's Save stores it.
       // While the machine is moving the same button is a red Stop: it ends
       // the jog and saves nothing. Caught on the way down, ahead of Save.
       if (saveBtn && bar) bar.addEventListener('click', function(evt) {
-        if (!stopMode || !evt.target || !evt.target.closest || evt.target.closest('button') !== saveBtn) return;
+        if (!(stopMode || o.stopOnly) || !evt.target || !evt.target.closest || evt.target.closest('button') !== saveBtn) return;
         evt.stopPropagation();
         evt.preventDefault();
         target = null;
@@ -3498,15 +3622,14 @@
         var stopNow = !off && (!!target || now - movedAt < 700);
         if (saveBtn && stopNow !== stopMode) {
           stopMode = stopNow;
-          saveBtn.textContent = stopMode ? 'Stop' : 'Save';
-          saveBtn.classList.toggle('rc-btn-danger', stopMode);
+          if (!o.stopOnly) { saveBtn.textContent = stopMode ? 'Stop' : 'Set'; saveBtn.classList.toggle('rc-btn-danger', stopMode); }
         }
         if (!editing && Number.isFinite(m.x) && Number.isFinite(m.y)) setFields(m.x, m.y);
         if (savedLine) {
-          var sv = savedXY(), text = Number.isFinite(sv.x) && Number.isFinite(sv.y) ? 'X ' + formatCoordinate(sv.x) + '   Y ' + formatCoordinate(sv.y) : 'not set';
+          var sv = savedXY(), text = Number.isFinite(sv.x) && Number.isFinite(sv.y) && !(o.zeroIsUnset && sv.x === 0 && sv.y === 0) ? 'X ' + formatCoordinate(sv.x) + '   Y ' + formatCoordinate(sv.y) : 'Not saved yet';
           if (text !== savedText) {
             savedText = text;
-            savedLine.textContent = 'Saved position  ';
+            savedLine.textContent = o.savedWord === '' ? '' : (o.savedWord || 'Saved position') + '  ';
             var val = document.createElement('b');
             val.textContent = text;
             savedLine.appendChild(val);
@@ -3519,16 +3642,26 @@
           moving = drawMarks(dt);
         }
         if (visible && (moving || target)) requestAnimationFrame(loop);
-        else setTimeout(loop, visible ? 150 : 400);
+        else setTimeout(loop, visible || (o.bar && bar && bar.clientWidth) ? 120 : 400);
       };
       getMachineLimits().then(function(limits) {
         L = limits;
         if (!L && note) {
-          note.textContent = 'The machine travel ($130, $131) is not known, so the map cannot be drawn. Jog the spindle to the spot and press Save.';
+          note.textContent = 'The machine travel ($130, $131) is not known, so the map cannot be drawn. Jog the spindle to the spot and press Set.';
           note.style.display = '';
         }
         loop();
       });
+      // One map can serve several spots in turn (the wizard's steps).
+      return {
+        retarget: function(t) {
+          xSaved = getInput(t.x) || xSaved; ySaved = getInput(t.y) || ySaved;
+          spotName.textContent = t.label;
+          shapeOn = !!t.shape;
+          savedText = null;
+          target = null;
+        }
+      };
     };
     makeSpotMap({ svg: 'rc-manual-svg', note: 'rc-manual-say', x: 'rc-manualtool-x', y: 'rc-manualtool-y', liveX: 'rc-manualtool-live-x', liveY: 'rc-manualtool-live-y', saved: 'rc-manualtool-saved', grab: 'rc-manualtool-grab', label: 'Manual loading' });
     makeSpotMap({
@@ -3539,7 +3672,7 @@
         var help = getInput('rc-tls-help');
         if (help) help.textContent = isOff
           ? 'The tool setter is built into the magazine, so its place follows slot 1. Change it on the Magazines page.'
-          : 'Where the tool setter sits. Tap the map to send the spindle there, fine-tune with X and Y, then Save.';
+          : 'Where the tool setter sits. Tap the map to send the spindle there, fine-tune with X and Y, then Set.';
       }
     });
 
@@ -4223,7 +4356,9 @@
     // Collet size, slot count and model are picked like Orientation and
     // Direction. The select underneath stays as the stored value, so
     // everything that reads or writes it carries on as before.
-    var PICKS = { 'rc-collet-size': null, 'rc-slots': ['4', '6', '8'], 'rc-model-select': null };
+    var PICKS = { 'rc-collet-size': null, 'rc-slots': ['4', '6', '8'], 'rc-model-select': null, 'rc-builtin-tls': null };
+    // Shorter words where the list's own would not fit a pill.
+    var PICK_WORDS = { 'rc-builtin-tls': { start: 'Slot 1', end: 'Last slot' } };
     var refreshPicks = function() {
       Array.prototype.forEach.call(document.querySelectorAll('.rc-pick'), function(pick) {
         var sel = getInput(pick.getAttribute('data-for'));
@@ -4241,7 +4376,7 @@
         var o = document.createElement('span');
         o.className = 'rc-slider-option';
         o.setAttribute('data-value', opt.value);
-        o.textContent = opt.textContent;
+        o.textContent = (PICK_WORDS[id] && PICK_WORDS[id][opt.value]) || opt.textContent;
         pick.appendChild(o);
       });
       pick.addEventListener('click', function(evt) {
@@ -4284,20 +4419,22 @@
         if (c) setCoordinateInputs(TOOL_SETTER_PREFIX, c);
       });
     }
-    // The dust cover: the switch on the General page and the stored value go together.
+    // The dust cover belongs to a magazine: the switch is the open magazine's.
+    // The board drives the cover, so it is told whenever any magazine has one.
+    var anyDustCover = function() { return magazines.some(function(m) { return m.dustCover === true; }); };
     function setDustCover(on) {
       var stored = getInput('rc-dust-cover'), sw = getInput('rc-dust-cover-toggle');
-      if (stored) stored.value = on ? 'true' : 'false';
       if (sw) sw.checked = !!on;
+      syncActiveMagazine();
+      if (stored) stored.value = anyDustCover() ? 'true' : 'false';
     }
     var dustCoverSwitch = getInput('rc-dust-cover-toggle');
     if (dustCoverSwitch) {
       dustCoverSwitch.addEventListener('change', function() {
         setDustCover(dustCoverSwitch.checked);
-        // The board keeps it too: it drives the cover.
         fetch(BASE_URL + '/api/accessories/ncrapidchange/settings', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ enableIr: true, hasCover: dustCoverSwitch.checked })
+          body: JSON.stringify({ enableIr: true, hasCover: anyDustCover() })
         }).catch(function() {});
       });
     }
@@ -4323,7 +4460,7 @@
       var PIN_D = 6.35, PIN_OUT = 30, DRILL_DEPTH = 12;      // 1/4" locator pins, 30 mm outside the end pockets
       var BITS = [['3.175', '1/8"'], ['4', '4 mm'], ['6', '6 mm'], ['6.35', '1/4"']];
 
-      var coverOn = function() { return coverInput.value === 'true'; };
+      var coverOn = function() { return (magazines[activeMagazine] || {}).dustCover === true; };
       var say = function(text) { el('rc-g-status').textContent = text || ''; };
       var mag = function() { return readMagazineForm(); };
       var readState = function() { try { wiz = JSON.parse(stateInput.value || '{}') || {}; } catch (e) { wiz = {}; } };
@@ -4552,7 +4689,8 @@
         frame = window.requestAnimationFrame(tick);
       };
       // The machine's axes, in the corner: in the views from above, right is X+ and up is Y+.
-      var cornerAxes = function(v) { return arrow(34, v.h - 34, 46, 0, 'var(--color-text-secondary)', 'X+') + arrow(34, v.h - 34, 0, -46, 'var(--color-text-secondary)', 'Y+'); };
+      // X red and Y green as everywhere else, and clear of the caption along the bottom.
+      var cornerAxes = function(v) { return '<g transform="translate(40 ' + (v.h - 76) + ') scale(1.35)">' + arrow(0, 0, 54, 0, '#ff5b5b', 'X+') + arrow(0, 0, 0, -54, '#22c55e', 'Y+') + '</g>'; };
 
       // ---------- Controls, the app's own ----------
       var row = function(label, inner, stack) { return '<div class="rc-w-row' + (stack ? ' rc-w-row--stack' : '') + '"><span class="rc-kz-label">' + label + '</span>' + inner + '</div>'; };
@@ -4584,6 +4722,7 @@
       // slot 1 at X0 Y0. Plain moves only: a bit of the pin's size pecks
       // straight down, a smaller one spirals out to size. No canned cycles,
       // which FluidNC does not have.
+      var SPIRAL_FEED = 1500;                        // mm/min around the spiral
       var drillProgram = function(m, bit) {
         var u = axisOf(m), far = pinSpan(m), f = function(n) { return n.toFixed(3); };
         var spots = [{ x: -PIN_OUT * u.x, y: -PIN_OUT * u.y }, { x: far * u.x, y: far * u.y }];
@@ -4596,9 +4735,11 @@
             out.push('G1 Z-' + f(DRILL_DEPTH) + ' F150', 'G0 Z10');
           } else {
             var r = (PIN_D - bit) / 2, at = 'X' + f(p.x + r) + ' Y' + f(p.y) + ' I-' + f(r) + ' J0';
-            out.push('G0 X' + f(p.x + r) + ' Y' + f(p.y), 'G0 Z2', 'G1 Z0 F150');
-            for (var d = 1; d <= DRILL_DEPTH; d++) out.push('G2 ' + at + ' Z-' + f(d) + ' F300');
-            out.push('G2 ' + at + ' F300', 'G1 X' + f(p.x) + ' Y' + f(p.y), 'G0 Z10');
+            // Down half a bit width a turn (2 mm at most), then one flat turn to clean the floor.
+            var pitch = Math.min(2, bit / 2);
+            out.push('G0 X' + f(p.x + r) + ' Y' + f(p.y), 'G0 Z0.5', 'G1 Z0 F300');
+            for (var d = pitch; d < DRILL_DEPTH - 0.01; d += pitch) out.push('G2 ' + at + ' Z-' + f(d) + ' F' + SPIRAL_FEED);
+            out.push('G2 ' + at + ' Z-' + f(DRILL_DEPTH) + ' F' + SPIRAL_FEED, 'G2 ' + at + ' F' + SPIRAL_FEED, 'G1 X' + f(p.x) + ' Y' + f(p.y), 'G0 Z10');
           }
         });
         out.push('M5', 'G0 Z25', 'M30');
@@ -4621,8 +4762,8 @@
             show();
           },
           body: function(m) {
-            return row('Collet size', seg('collet', [['ER16', 'ER16'], ['ER20', 'ER20']], m.colletSize))
-              + row('Number of slots', seg('slots', [['4', '4'], ['6', '6'], ['8', '8']], m.slots))
+            return row('Collet size', seg('collet', [['ER11', 'ER11'], ['ER16', 'ER16'], ['ER20', 'ER20']], m.colletSize), true)
+              + row('Number of slots', seg('slots', [['4', '4'], ['6', '6'], ['8', '8']], m.slots), true)
               + row('Built-in tool setter', seg('tls', [['none', 'None'], ['start', 'At slot 1'], ['end', 'At last slot']], m.builtInTls || 'none'), true)
               + row('Dust cover', toggle('rc-g-cover', coverOn()));
           },
@@ -4632,14 +4773,14 @@
             // The board keeps these too: it powers the sensor and drives the cover.
             fetch(BASE_URL + '/api/accessories/ncrapidchange/settings', {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ enableIr: true, hasCover: coverOn() })
+              body: JSON.stringify({ enableIr: true, hasCover: anyDustCover() })
             }).then(function(r) { if (!r.ok) throw new Error(); })
               .catch(function() { notifyError('The RapidChangeATC Air did not take the dust cover setting. Wake it and set it under Accessories.'); });
           } },
-        { id: 'slot1', label: 'Where slot 1 goes', title: 'Jog to where slot 1 will be',
-          sub: 'Move the spindle to the spot you want slot 1. Tap the picture until the magazine points the way yours will, then hold the real one under the spindle to check it fits. Nothing is bolted yet.',
-          jog: true, tap: true,
-          scene: function() { return { view: 'top', mark: true }; },
+        { id: 'turn', label: 'Which way it points', title: 'Which way does it point?',
+          sub: 'Turn the picture until the magazine lies the way yours will on the machine. The green line runs from slot 1 to the last slot.',
+          tap: true,
+          scene: function() { return { view: 'top' }; },
           // Which way the slots run: slot 1 pulses, then a line runs from it to the last slot.
           over: function(v, m) {
             var n = Math.max(2, m.slots), o = v.at(0, 0, 0), last = v.at(0, (n - 1) * 45, 0), out = cornerAxes(v);
@@ -4651,14 +4792,18 @@
               + loop('stroke-dashoffset', run + ';' + run + ';0;0', '0;0.28;0.75;1') + loop('opacity', '0;0;1;1;0', '0;0.27;0.28;0.9;1') + '</path>'
               + '<path d="M' + (last.x - hx * 18 - hy * 12) + ' ' + (last.y - hy * 18 + hx * 12) + 'L' + (last.x + hx * 6) + ' ' + (last.y + hy * 6) + 'L' + (last.x - hx * 18 + hy * 12) + ' ' + (last.y - hy * 18 - hx * 12)
               + '" fill="none" stroke="#22c55e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + loop('opacity', '0;0;1;1;0', '0;0.72;0.76;0.9;1') + '</path>';
-            for (var i = 1; i < n; i++) {
+            for (var i = 0; i < n; i++) {
               var p = v.at(0, i * 45, 0);
               out += '<text x="' + p.x + '" y="' + (p.y + 7) + '" text-anchor="middle" font-size="20" font-weight="700" fill="#e8ebf2" stroke="#12161f" stroke-width="4" paint-order="stroke">' + (i + 1) + '</text>';
             }
             return out;
           },
-          cap: 'The green mark is the spindle. Tap the magazine to turn it.',
-          action: function() { return button('slot1', 'Save slot 1 position', true); } },
+          cap: 'Press Rotate, or tap the picture, to turn it.',
+          action: function() { return button('turn', 'Rotate', true); } },
+        { id: 'slot1', label: 'Where slot 1 goes', title: 'Where does slot 1 go?',
+          sub: 'Tap the map to send the spindle there, then fine-tune with X, Y and Z. The green outline is the magazine with slot 1 under the spindle: hold the real one there to check it fits, then save.',
+          map: { x: 'rc-slot1-x', y: 'rc-slot1-y', label: 'Slot 1', shape: true, save: 'slot1' },
+          scene: function() { return { view: 'top' }; } },
         { id: 'drill', label: 'Drill pin holes', title: 'Drill the locator pin holes',
           sub: 'Take the magazine away. ncSender makes a small program for the two locator pin holes, measured from slot 1 and square to your machine: that is what lines the magazine up. Loading it closes this window so you can run it, and keeps your place.',
           rows: true,
@@ -4681,13 +4826,12 @@
           body: function(m) {
             var bit = parseFloat(wiz.bit) || PIN_D;
             return row('Your bit', seg('bit', BITS, String(bit)), true)
-              + row('How it cuts', '<b>' + (bit < PIN_D - 0.05 ? 'Spirals out to 6.35 mm' : 'Drills straight down') + '</b>')
-              + row('Pin holes', '<b>6.35 mm, ' + (pinSpan(m) + PIN_OUT) + ' mm apart</b>')
-              + row('Hole depth', '<b>' + DRILL_DEPTH + ' mm</b>')
-              + row('Before you run it', '<b>Set Z0 on the spoilboard</b>');
+              + row('How it cuts', '<b>' + (bit < PIN_D - 0.05 ? 'Spirals out to 6.35 mm' : 'Drills straight down') + '</b>', true)
+              + row('Pin holes', '<b>6.35 mm, ' + (pinSpan(m) + PIN_OUT) + ' mm apart</b>', true)
+              + row('Hole depth', '<b>' + DRILL_DEPTH + ' mm</b>', true)
+              + row('Before you run it', '<b>Set Z0 on the spoilboard</b>', true);
           },
-          action: function() { return button('drill', wiz.loaded ? 'Load it again' : 'Load drilling program', true); },
-          enter: function() { if (wiz.loaded) say('The program was loaded before. Holes not right? Load it again.'); } },
+          action: function() { return button('drill', 'Load drilling program', true); } },
         { id: 'mount', label: 'Mount it', title: 'Pins in, magazine on, bolt it',
           sub: 'The magazine is now square to the machine, and slot 1 is where you saved it.',
           loop: 5, rest: 0.1,
@@ -4733,17 +4877,13 @@
           } },
         { id: 'tls', label: 'Tool setter', title: 'Where is your tool setter?',
           when: function(m) { return (m.builtInTls || 'none') === 'none'; },
-          sub: 'Jog the spindle over the middle of the tool setter and save it.',
-          jog: true,
-          loop: 4.5, rest: 0.6,
-          scene: function(m, p) { return { alone: 'setter', away: path(p, [[0, 150], [0.5, 0], [0.9, 0], [1, 150]]) }; },
-          action: function() { return button('setter', 'Save tool setter position', true); } },
+          sub: 'Tap the map to send the spindle there, then fine-tune with X, Y and Z until it is over the middle of the tool setter. Then save.',
+          map: { x: 'rc-toolsetter-x', y: 'rc-toolsetter-y', label: 'Tool setter', save: 'setter' },
+          scene: function() { return { view: 'top' }; } },
         { id: 'manual', label: 'Manual loading', title: 'Where do you load by hand?',
-          sub: 'For a tool that is not in the magazine, the spindle comes here so you can change it by hand. Jog to a spot that is easy to reach.',
-          jog: true,
-          loop: 4.5, rest: 0.6,
-          scene: function(m, p) { return { alone: 'hand', away: path(p, [[0, 150], [0.5, 0], [0.9, 0], [1, 150]]) }; },
-          action: function() { return button('manual', 'Save Manual Loading Area', true); } },
+          sub: 'For a tool that is not in the magazine, the spindle comes here so you can change it by hand. Tap the map on a spot that is easy to reach, fine-tune with X and Y, then save.',
+          map: { x: 'rc-manualtool-x', y: 'rc-manualtool-y', label: 'Manual loading', save: 'manual' },
+          scene: function() { return { view: 'top' }; } },
         { id: 'done', label: 'Done', title: 'All set',
           sub: 'Everything you set is on the Magazines page, where any of it can be changed. Run a tool change to try it.',
           scene: function() { return { view: 'iso' }; },
@@ -4770,7 +4910,21 @@
         markDirty();
         render();
       };
+      // The spot this step is about, where one is saved: { x, y } in machine mm.
+      var savedSpot = function() {
+        var cfg = (steps()[step] || {}).map;
+        if (!cfg) return null;
+        var x = toMetric(parseFloat((el(cfg.x) || {}).value)), y = toMetric(parseFloat((el(cfg.y) || {}).value));
+        return Number.isFinite(x) && Number.isFinite(y) && !(x === 0 && y === 0) ? { x: x, y: y } : null;
+      };
+      // A spot saved before can be gone back to.
+      var syncToSlot1 = function() {
+        var spot = savedSpot();
+        el('rc-g-toslot1').style.display = spot ? '' : 'none';
+      };
+      var wizMap = null;
       var ACTIONS = {
+        turn: async function() { turn(); },
         slot1: async function() {
           if (!havePosition()) throw new Error('No machine position yet. Connect and home the machine first.');
           var m;
@@ -4783,6 +4937,16 @@
           await persist();
           renderMagazineTabs();
           say('Slot 1 saved at X ' + formatCoordinate(m.slot1.x) + ', Y ' + formatCoordinate(m.slot1.y) + '. Work zero (X0 Y0) is set here.');
+          syncToSlot1();
+        },
+        moveto: async function() {
+          var spot = savedSpot(), cfg = steps()[step].map;
+          if (!spot) throw new Error('Nothing is saved here yet.');
+          var app = await fetch(BASE_URL + '/api/settings').then(function(r) { return r.ok ? r.json() : {}; }).catch(function() { return {}; });
+          var safeZ = Number.isFinite(parseFloat(app.safeZHeight)) ? parseFloat(app.safeZHeight) : -5;
+          await send('G53 G0 Z' + safeZ);
+          await send('G53 G0 X' + spot.x.toFixed(3) + ' Y' + spot.y.toFixed(3));
+          say('The spindle is going to the saved ' + cfg.label.toLowerCase() + ' spot, at the safe height.');
         },
         drill: async function() {
           var m = mag();
@@ -4833,12 +4997,14 @@
           await grabCoordinates(TOOL_SETTER_PREFIX);
           await persist();
           say('Tool setter saved at X ' + formatCoordinate(lastMPosMetric.x) + ', Y ' + formatCoordinate(lastMPosMetric.y) + '.');
+          syncToSlot1();
         },
         manual: async function() {
           if (!havePosition()) throw new Error('No machine position yet. Connect and home the machine first.');
           await grabCoordinates(MANUAL_TOOL_PREFIX);
           await persist();
           say('Manual Loading Area saved at X ' + formatCoordinate(lastMPosMetric.x) + ', Y ' + formatCoordinate(lastMPosMetric.y) + '.');
+          syncToSlot1();
         }
       };
 
@@ -4858,8 +5024,22 @@
         el('rc-g-art').classList.toggle('rc-w-art--tap', !!s.tap);
         el('rc-g-body').innerHTML = s.body ? s.body(m) : '';
         el('rc-g-body').classList.toggle('rc-w-body--rows', !!s.rows);
-        el('rc-g-jog').hidden = !s.jog;
-        el('rc-g-dro').hidden = !s.jog;
+        // Jogging is the same on every step: the Spindle position card.
+        el('rc-g-jog').hidden = true;
+        el('rc-g-dro').hidden = true;
+        el('rc-g-map').style.display = s.map ? '' : 'none';
+        panel.querySelector('.rc-w-main').classList.toggle('rc-w-main--map', !!s.map);
+        el('rc-g-pos').style.display = s.map || s.jog ? '' : 'none';
+        el('rc-g-pos-slot').style.display = s.map ? '' : 'none';
+        // On a map step the title sits above the map; otherwise above the controls.
+        var words = panel.querySelector('.rc-w-text'), left = panel.querySelector('.rc-w-left'), side = panel.querySelector('.rc-w-side');
+        if (s.map) left.insertBefore(words, left.firstChild); else side.insertBefore(words, side.firstChild);
+        if (s.map) {
+          if (wizMap) wizMap.retarget(s.map);
+          el('rc-g-pos-title').textContent = s.map.label;
+          el('rc-g-savespot').setAttribute('data-act', s.map.save);
+        }
+        syncToSlot1();
         el('rc-g-action').innerHTML = s.action ? s.action(m) : '';
         el('rc-g-action').classList.toggle('rc-w-pair', el('rc-g-action').children.length === 2);
         el('rc-g-back').disabled = step === 0;
@@ -4919,12 +5099,32 @@
         if (unplaced || (wiz.loaded && !wiz.done)) start(false);
       };
 
+      // Slot 1 is placed on a map of the machine's travel, with the magazine's
+      // outline riding on the spindle. The body is about 60 mm wide and runs
+      // 41.5 mm past each end pocket.
+      wizMap = makeSpotMap({
+        svg: 'rc-g-map-svg', note: 'rc-g-map-say', x: 'rc-slot1-x', y: 'rc-slot1-y', liveX: 'rc-g-live-x', liveY: 'rc-g-live-y', liveZ: 'rc-g-live-z',
+        saved: 'rc-g-map-saved', savedWord: '', zeroIsUnset: true, grab: 'rc-g-map-stop', stopOnly: true, label: 'Slot 1',
+        bar: 'rc-g-pos-bar', margins: { t: 18, r: 18, b: 28, l: 46 },
+        shape: function(x, y) {
+          var m = mag(), d = axisOf(m), run = (Math.max(2, m.slots) - 1) * m.slotDistance, half = 30;
+          var ax = x - d.x * MAG_END, ay = y - d.y * MAG_END, bx = x + d.x * (run + MAG_END), by = y + d.y * (run + MAG_END);
+          return d.x ? { x0: ax, y0: y - half, x1: bx, y1: y + half } : { x0: x - half, y0: ay, x1: x + half, y1: by };
+        }
+      });
+
       el('rc-g-next').addEventListener('click', function() { go(step + 1); });
       el('rc-g-back').addEventListener('click', function() { go(step - 1); });
       el('rc-g-leave').addEventListener('click', function() { var s = steps()[step]; if (s.leave) s.leave(); keepState(); markDirty(); stop(); });
       el('rc-guide-start').addEventListener('click', function() { start(false); });
       // A magazine just added is walked in the same way.
-      el('rc-mag-add-btn').addEventListener('click', function() { addMagazine(); magazineCollapsed = false; window.setTimeout(function() { start(true); }, 0); });
+      // More than one magazine is switched off for now (MULTI_MAGAZINE): a second one gets a message instead.
+      var MULTI_MAGAZINE = false;
+      el('rc-multi-ok').addEventListener('click', function() { el('rc-multi-modal').classList.remove('rc-open'); });
+      el('rc-mag-add-btn').addEventListener('click', function() {
+        if (!MULTI_MAGAZINE && magazines.length >= 1) { el('rc-multi-modal').classList.add('rc-open'); return; }
+        addMagazine(); magazineCollapsed = false; window.setTimeout(function() { start(true); }, 0);
+      });
       el('rc-g-art').addEventListener('click', function() { if (steps()[step].tap) turn(); });
       panel.addEventListener('click', function(evt) {
         var t = evt.target && evt.target.closest ? evt.target : null;
@@ -5012,9 +5212,9 @@
 
         if (!loadRpmInput || !unloadRpmInput) return;
 
-        var newLoadDefault = newColletSize === 'ER16' ? 1600 : 1200;
-        var newUnloadDefault = newColletSize === 'ER16' ? 2000 : 1500;
-        var newZRetreatDefault = newColletSize === 'ER16' ? 17 : 7;
+        var newLoadDefault = (newColletSize === 'ER16' || newColletSize === 'ER11') ? 1600 : 1200;
+        var newUnloadDefault = (newColletSize === 'ER16' || newColletSize === 'ER11') ? 2000 : 1500;
+        var newZRetreatDefault = (newColletSize === 'ER16' || newColletSize === 'ER11') ? 17 : 7;
 
         loadRpmInput.value = String(newLoadDefault);
         unloadRpmInput.value = String(newUnloadDefault);
