@@ -334,6 +334,11 @@ const buildInitialConfig = (raw = {}) => {
     seekDistance: toFiniteNumber(raw.seekDistance, 50),
     seekFeedrate: toFiniteNumber(raw.seekFeedrate, 500),
     toolSensor: raw.toolSensor ?? 'Probe/TLS',
+    // Fitted to the magazine: the IR tool sensor (on unless said otherwise) and a dust cover.
+    irSensor: true,
+    // Where the setup wizard is, so it carries on after the drilling program was run.
+    wizard: raw.wizard && typeof raw.wizard === 'object' ? raw.wizard : null,
+    dustCover: raw.dustCover === true,
 
     probeLoadGcode: raw.probeLoadGcode ?? '',
     probeUnloadGcode: raw.probeUnloadGcode ?? '',
@@ -418,6 +423,15 @@ function getSensorCheckCondition(toolSensor, checkValue, oNumber) {
   } else {
     return `o${oNumber} IF [#<${toolSensor}> EQ ${checkValue}]`;
   }
+}
+
+// The Air board's tool sensor (IR beam), read by ncSender: ir=1 is beam
+// blocked. The lines between (DONGLE_ELSE) and (DONGLE_END) that follow run
+// only when the board did not report that state in time.
+const AIR_DEVICE = 'ncrapidchange';
+const AIR_SENSOR_WAIT_SEC = 1;
+function airSensorWait(blocked) {
+  return `(DONGLE_WAIT:${AIR_DEVICE}:ir=${blocked ? 1 : 0}:0:${AIR_SENSOR_WAIT_SEC}:else)`;
 }
 
 function getSensorCheckClose(oNumber) {
@@ -695,7 +709,8 @@ function createToolLoad(settings, tool) {
     G4 P0.2
   `.trim();
 
-  if (settings.model === 'Basic') {
+  // No tool sensor fitted: nothing to check the pick-up against.
+  if (settings.model === 'Basic' || settings.irSensor === false) {
     return `
       ${loadSequence}
       M61 Q${idOf(tool)}
@@ -703,22 +718,29 @@ function createToolLoad(settings, tool) {
   }
 
   const manualFallback = createManualToolFallback(settings, `PLUGIN_RAPIDCHANGEATCAIR:FAILED_LOAD_TOOL_${idOf(tool)}`);
-  const sensorCheckNotTriggered = getSensorCheckCondition(settings.toolSensor, 0, 300);
-  const sensorCheckTriggered = getSensorCheckCondition(settings.toolSensor, 1, 301);
-  const sensorCheckClose300 = getSensorCheckClose(300);
-  const sensorCheckClose301 = getSensorCheckClose(301);
 
+  // The tool sensor is on the Air board, so ncSender reads it, not the
+  // controller. At Zone 1 the nut must block the beam; at Zone 2 it must be
+  // clear. A failed first check sends the spindle to the Manual Loading
+  // Area, so the move down to Zone 2 is skipped then (#<_rca_ok>): there is
+  // no pocket under the tool there. The second read passes at once in that
+  // case, the beam being clear with the spindle away.
   return `
     ${loadSequence}
-    ${sensorCheckNotTriggered}
+    #<_rca_ok> = 1
+    ${airSensorWait(1)}
+    (DONGLE_ELSE)
+      #<_rca_ok> = 0
       ${manualFallback}
-    o300 ELSE
+    (DONGLE_END)
+    o300 IF [#<_rca_ok> EQ 1]
       G53 G0 Z${settings.zone2}
       G4 P0.2
-      ${sensorCheckTriggered}
-        ${manualFallback}
-      ${sensorCheckClose301}
-    ${sensorCheckClose300}
+    o300 ENDIF
+    ${airSensorWait(0)}
+    (DONGLE_ELSE)
+      ${manualFallback}
+    (DONGLE_END)
     M61 Q${idOf(tool)}
   `.trim();
 }
@@ -752,7 +774,7 @@ function buildUnloadTool(settings, currentTool, sourcePos) {
       ${createManualToolFallback(settings, `PLUGIN_RAPIDCHANGEATCAIR:MANUAL_UNLOAD_TOOL_${idOf(currentTool)}`)}
       M61 Q0
     `.trim();
-  } else if (settings.model === 'Basic') {
+  } else if (settings.model === 'Basic' || settings.irSensor === false) {
     return `
       G53 G0 Z${settings.zSafe}
       G53 G0 X${sourcePos.x} Y${sourcePos.y}
@@ -760,21 +782,21 @@ function buildUnloadTool(settings, currentTool, sourcePos) {
       M61 Q0
     `.trim();
   } else {
-    const sensorCheckTriggered100 = getSensorCheckCondition(settings.toolSensor, 1, 100);
-    const sensorCheckTriggered101 = getSensorCheckCondition(settings.toolSensor, 1, 101);
-    const sensorCheckClose100 = getSensorCheckClose(100);
-    const sensorCheckClose101 = getSensorCheckClose(101);
-
+    // Beam still blocked at Zone 1 means the nut is still on: try once
+    // more, then hand over to the operator. A read that already passed
+    // passes again at once, so the later blocks are skipped.
     return `
       G53 G0 Z${settings.zSafe}
       G53 G0 X${sourcePos.x} Y${sourcePos.y}
       ${createToolUnload(settings)}
-      ${sensorCheckTriggered100}
+      ${airSensorWait(0)}
+      (DONGLE_ELSE)
         ${createToolUnload(settings)}
-        ${sensorCheckTriggered101}
-          ${createManualToolFallback(settings, `PLUGIN_RAPIDCHANGEATCAIR:FAILED_UNLOAD_TOOL_${idOf(currentTool)}`)}
-        ${sensorCheckClose101}
-      ${sensorCheckClose100}
+      (DONGLE_END)
+      ${airSensorWait(0)}
+      (DONGLE_ELSE)
+        ${createManualToolFallback(settings, `PLUGIN_RAPIDCHANGEATCAIR:FAILED_UNLOAD_TOOL_${idOf(currentTool)}`)}
+      (DONGLE_END)
       M61 Q0
     `.trim();
   }
