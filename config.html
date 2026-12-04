@@ -655,6 +655,8 @@
   .rc-map { position: relative; flex: 1 1 auto; min-height: 220px; border: 1px solid var(--color-border); border-radius: 10px;
     background: var(--color-surface-muted); overflow: hidden; cursor: crosshair; touch-action: none; }
   .rc-map svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; }
+  /* Set / Stop over the map reads like the page's Save. */
+  .rc-map-bar .rc-btn { font-size: 0.95rem !important; font-weight: 600 !important; }
   .rc-map-bar { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 2; cursor: default; }
   .rc-map-saved { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 8px; background: var(--color-surface); border: 1px solid var(--color-border);
     color: var(--color-text-secondary); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
@@ -4840,7 +4842,9 @@
             return todo([['Press both pins into the holes', 'They should sit firm and stand straight.'],
                          ['Set the magazine down onto the pins', 'Slot 1 at the end you chose.'],
                          ['Bolt it down', 'Then carry on to the heights.']]);
-          } },
+          },
+          // The holes are drilled: the magazine's zone guards it again.
+          leave: function() { zoneOffForDrilling(false); } },
         { id: 'heights', label: 'Heights', title: 'Find the heights',
           sub: 'Fit the dowel pin in the collet, with no disc. Put the nut a finger\'s width above pocket 1 and pass a finger through the beam to prove the sensor. Auto Detect then lowers the nut into the beam, backs out, and checks both zones itself.',
           jog: true,
@@ -4923,6 +4927,15 @@
         el('rc-g-toslot1').style.display = spot ? '' : 'none';
       };
       var wizMap = null;
+      // Pro's keepout switch for this magazine's ATC Zone, for this session
+      // only. Community, and a Pro without it, have nothing to switch.
+      var zoneOffForDrilling = function(off) {
+        var id = 'atc:' + KEEPOUT_SOURCE + (activeMagazine === 0 ? '' : '.' + (activeMagazine + 1));
+        return fetch(BASE_URL + '/api/keepout/session', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id, off: !!off })
+        }).catch(function() {});
+      };
       var ACTIONS = {
         turn: async function() { turn(); },
         slot1: async function() {
@@ -4952,6 +4965,10 @@
           var m = mag();
           if (m.slot1.x === 0 && m.slot1.y === 0) throw new Error('Save where slot 1 goes first: the holes are measured from it.');
           await zeroAtSlot1(m);
+          // The holes are inside the magazine's own ATC Zone (Pro), which would
+          // stop the program: the zone is off for this session until the
+          // magazine is mounted.
+          await zoneOffForDrilling(true);
           var r = await fetch(BASE_URL + '/api/gcode-files/load-temp', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ content: drillProgram(m, parseFloat(wiz.bit) || PIN_D), filename: 'RapidChangeATC Air locator pins.nc' })
