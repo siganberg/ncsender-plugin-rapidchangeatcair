@@ -1,7 +1,7 @@
 {
   "id": "com.ncsender.rapidchangeatcair",
   "name": "RapidChangeATC Air",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "2.0.175",
   "commands": "commands.js",
   "configUi": "config.html",
