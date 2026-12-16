@@ -438,6 +438,25 @@ function airSensorWait(blocked) {
   return `(DONGLE_WAIT:${AIR_DEVICE}:ir=${blocked ? 1 : 0}:0:${AIR_SENSOR_WAIT_SEC}:else)`;
 }
 
+// The Air board's dust cover. With a cover fitted, every tool change opens
+// it before the spindle goes anywhere and closes it when the change is done.
+// Sent explicitly both ways: the board opens it when it wakes and closes it
+// when it rests, but on USB it never rests. The board reports
+// "$COVER:done cover=1" (or 0) once the servos are there, so the change waits
+// for that. No report in time: ncSender pauses with Continue / Abort, so the
+// spindle never goes down onto a cover that did not open. G4 P0 first:
+// ncSender sends the line when the controller has taken everything before
+// it, so the cover moves when the machine has stopped.
+// A tool length measurement on its own ($TLS) does the same: open before the
+// first move, close once the bit is back up at safe Z.
+const AIR_COVER_WAIT_SEC = 3;
+function coverMove(settings, open) {
+  if (settings.dustCover !== true) return '';
+  return `G4 P0
+    (DONGLE:${AIR_DEVICE}:cover:${open ? 'open' : 'close'})
+    (DONGLE_WAIT:${AIR_DEVICE}:cover=${open ? 1 : 0}:0:${AIR_COVER_WAIT_SEC})`;
+}
+
 function getSensorCheckClose(oNumber) {
   return `o${oNumber} ENDIF`;
 }
@@ -630,9 +649,10 @@ function createToolLengthSetProgram(settings, toolOffsets = { x: 0, y: 0, z: 0 }
     ${modalSafe(preToolChangeCmd, 'pre')}
     #<return_units> = [20 + #<_metric>]
     G21
+    ${coverMove(settings, true)}
     ${tlsRoutine}
     G53 G0 Z${settings.zSafe}
-    G4 P0
+    ${coverMove(settings, false) || 'G4 P0'}
     G[#<return_units>]
     ${modalSafe(postToolChangeCmd, 'post')}
     (End of Tool Length Setter)
@@ -954,12 +974,14 @@ function buildToolChangeProgram(settings, currentTool, toolNumber, toolOffsets =
     ${ovr ? 'M51 P0' : ''}
     M5
     ${atcStartDelaySection}
+    ${coverMove(settings, true)}
     ${zeroKeepSection}
     ${unloadSection}
     ${loadSection}
     G53 G0 Z${settings.zSafe}
     ${postBeforeReturn}
     ${returnSection}
+    ${coverMove(settings, false)}
     G4 P0
     ${ovr ? 'M51 P[#<return_spov>]' : ''}
     G[#<return_units>]
